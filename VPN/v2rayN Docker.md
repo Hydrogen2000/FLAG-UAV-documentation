@@ -12,10 +12,56 @@ lsb_release -a
 
 输出如：
 
-```bash
+```text
 No LSB modules are available.
 Distributor ID:	Ubuntu
 Description:	Ubuntu 20.04.6 LTS
 Release:	20.04
 Codename:	focal
 ```
+
+```bash
+uname -m
+```
+输出如：
+
+x86_64
+
+```bash
+ldd --version | head -n 1
+```
+
+ldd (Ubuntu GLIBC 2.31-0ubuntu9.9) 2.31
+
+```bash
+echo $DISPLAY
+```
+
+:1
+
+```bash
+sudo apt-get check
+```
+
+正在读取软件包列表... 完成
+正在分析软件包的依赖关系树       
+正在读取状态信息... 完成 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
