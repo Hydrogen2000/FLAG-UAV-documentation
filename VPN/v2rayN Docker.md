@@ -12,14 +12,14 @@ lsb_release -a
 
 检查Ubuntu发行版本，输出如：
 
-```console
-No LSB modules are available.
-Distributor ID:	Ubuntu
-Description:	Ubuntu 20.04.6 LTS
-Release:	20.04
-Codename:	focal
 
-> [!NOTE]
+> No LSB modules are available.
+> Distributor ID:	Ubuntu
+> Description:	Ubuntu 20.04.6 LTS
+> Release:	20.04
+> Codename:	focal
+
+
 > The following output indicates a successful build.
 >
 > ```text
