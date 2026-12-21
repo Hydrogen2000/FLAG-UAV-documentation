@@ -12,7 +12,7 @@ lsb_release -a
 
 输出如：
 
-```text
+```console
 No LSB modules are available.
 Distributor ID:	Ubuntu
 Description:	Ubuntu 20.04.6 LTS
