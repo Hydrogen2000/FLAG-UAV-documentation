@@ -20,6 +20,14 @@ Release:	20.04
 Codename:	focal
 ```
 
+> [!NOTE]
+> The following output indicates a successful build.
+>
+> ```text
+> Successfully built 91cf1fb21b96
+> Successfully tagged localhost/v2rayn-v2free:8.0.3-u1000-g1000
+> ```
+
 ```bash
 uname -m
 ```
