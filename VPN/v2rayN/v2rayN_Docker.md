@@ -132,7 +132,7 @@ python3 v2rayn_docker.py
 
 首次运行，会依次完成：下载 Ubuntu 24.04 基础文件系统，下载 v2rayN 8.0.3 安装包、公钥和签名文件，校验文件完整性及发布者签名，构建 Docker 镜像，使用 Ubuntu 软件源安装容器内部依赖，创建本地配置目录，启动 v2rayN 图形化界面。配置正常将会保持终端运行，图形化界面打开。
 
-考虑到，在完成本配置前，连接 github 也可能因为没代理失败。另一种方案是将以下 4 个文件下载到与 v2rayn_docker.py 同目录下，再运行指令。下载地址为：
+考虑到，在完成本配置前，连接 github 也可能因为没代理失败。另一种方案是将以下 4 个文件下载、拷贝到与 v2rayn_docker.py 同目录下，再运行指令。下载地址为：
 
 deb 安装包：https://github.com/fqfqgo/v2rayN/releases/download/8.0.3/v2rayN-linux-64.deb
 
