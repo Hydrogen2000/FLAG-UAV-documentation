@@ -12,6 +12,8 @@
 
 3. 将容器目录挂载到主机目录，软件内保存的订阅、设置，即使容器关闭也能保留。
 
+<img src="/VPN/images/v2rayn_docker_frame.png" width="600">
+
 ## 一、环境检查
 
 检查 Ubuntu 发行版本：
