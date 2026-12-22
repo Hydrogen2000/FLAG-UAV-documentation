@@ -1,4 +1,4 @@
-# 基于Docker在Ubuntu 20.04.6LTS系统下使用v2rayN
+# 基于Docker使用v2rayN
 
 代理订阅网站：v2free.net
 
