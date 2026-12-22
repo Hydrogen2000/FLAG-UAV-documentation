@@ -1,0 +1,136 @@
+# 基于 Docker 使用 v2rayN
+
+代理订阅网站：v2free.net
+
+代理软件版本：v2rayN 8.0.3 (v2free 定制版本) https://github.com/fqfqgo/v2rayN/releases/tag/8.0.3
+
+由于代理软件的最低版本已经无法支持 Ubuntu 20.04.6LTS 环境，因此尝试通过 Docker 构建 Ubuntu 24.04 容器，运行代理软件。有三个关键：
+
+1. 使容器与主机共享网络命名空间，主机可以直接访问代理地址；
+  
+2. 将容器内的软件连接到主机显示服务，可以直接在主机图形化界面访问；
+
+3. 将容器目录挂载到主机目录，软件内保存的订阅、设置，即使容器关闭也能保留。
+
+## 一、环境检查
+
+检查 Ubuntu 发行版本：
+
+```bash
+lsb_release -a
+```
+
+预期输出：
+
+> No LSB modules are available.
+> 
+> Distributor ID:	Ubuntu
+>
+> Description:	Ubuntu 20.04.6 LTS
+>
+> Release:	20.04
+>
+> Codename:	focal
+
+检查处理器架构：
+
+```bash
+uname -m
+```
+
+预期输出：
+
+> x86_64
+
+检查 GNU C 标准库版本：
+
+```bash
+ldd --version | head -n 1
+```
+
+预期输出：
+
+> ldd (Ubuntu GLIBC 2.31-0ubuntu9.9) 2.31
+
+检查图形化界面显示环境：
+
+```bash
+echo $DISPLAY
+```
+
+预期输出应该非空，如：
+
+> :1
+
+检查当前软件包依赖完整：
+
+```bash
+sudo apt-get check
+```
+
+预期输出：
+
+> 正在读取软件包列表... 完成
+>
+> 正在分析软件包的依赖关系树       
+>
+> 正在读取状态信息... 完成 
+
+## 二、Docker 安装启动
+
+安装 Docker 和依赖：
+
+```bash
+sudo apt update
+sudo apt install docker.io xauth python3 curl ca-certificates gnupg
+```
+
+启动 Docker 服务：
+
+```bash
+sudo systemctl enable --now docker
+```
+
+检查 Docker：
+
+```bash
+sudo docker info --format '{{.ServerVersion}}'
+```
+
+预期输出：
+
+> 26
+
+
+## 三、脚本配置容器环境 (感谢GPT大人)
+
+下载v2rayn_docker.py文件，到保存目录下。
+
+执行环境预检：
+
+```bash
+python3 v2rayn_docker.py --check
+```
+
+预期输出：
+
+> 检查本机 Docker 服务
+> 
+> Docker 26.1.x / linux / x86_64
+> 
+> 本地桌面 :1 的 X11 凭据可用。
+>
+> 预检通过。首次启动时会构建镜像。
+
+正式构建容器并启动：
+
+```bash
+python3 v2rayn_docker.py
+```
+
+首次运行，会依次完成：下载 Ubuntu 24.04 基础文件系统，下载 v2rayN 8.0.3 安装包、公钥和签名文件，校验文件完整性及发布者签名，构建 Docker 镜像，使用 Ubuntu 软件源安装容器内部依赖，创建本地配置目录，启动 v2rayN 图形化界面。
+
+考虑到，在完成本配置前，连接github也可能因为没代理失败。另一种方案是将以下4个文件下载到与v2rayn_docker.py同目录下，再运行指令。下载地址为：
+
+
+
