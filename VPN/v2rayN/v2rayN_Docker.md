@@ -106,9 +106,9 @@ sudo docker info --format '{{.ServerVersion}}'
 
 ## 三、脚本配置容器环境 (感谢GPT大人)
 
-下载v2rayn_docker.py文件，到保存目录下。
+下载 v2rayn_docker.py 文件，到保存目录执行——
 
-执行环境预检：
+环境预检：
 
 ```bash
 python3 v2rayn_docker.py --check
@@ -130,9 +130,20 @@ python3 v2rayn_docker.py --check
 python3 v2rayn_docker.py
 ```
 
-首次运行，会依次完成：下载 Ubuntu 24.04 基础文件系统，下载 v2rayN 8.0.3 安装包、公钥和签名文件，校验文件完整性及发布者签名，构建 Docker 镜像，使用 Ubuntu 软件源安装容器内部依赖，创建本地配置目录，启动 v2rayN 图形化界面。
+首次运行，会依次完成：下载 Ubuntu 24.04 基础文件系统，下载 v2rayN 8.0.3 安装包、公钥和签名文件，校验文件完整性及发布者签名，构建 Docker 镜像，使用 Ubuntu 软件源安装容器内部依赖，创建本地配置目录，启动 v2rayN 图形化界面。配置正常将会保持终端运行，图形化界面打开。
 
-考虑到，在完成本配置前，连接github也可能因为没代理失败。另一种方案是将以下4个文件下载到与v2rayn_docker.py同目录下，再运行指令。下载地址为：
+考虑到，在完成本配置前，连接 github 也可能因为没代理失败。另一种方案是将以下 4 个文件下载到与 v2rayn_docker.py 同目录下，再运行指令。下载地址为：
 
+deb 安装包：https://github.com/fqfqgo/v2rayN/releases/download/8.0.3/v2rayN-linux-64.deb
 
+安装包签名：https://github.com/fqfqgo/v2rayN/releases/download/8.0.3/v2rayN-linux-64.deb.sig
 
+GPG 公钥：https://github.com/fqfqgo/v2rayN/releases/download/8.0.3/v2rayN-public-key.asc
+
+Ubuntu 24.04 容器基础环境：https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.5-base-amd64.tar.gz
+
+以上文件也已保存到 BIT-FLAG 网盘。
+
+## 四、v2rayN 使用
+
+配置代理参考 v2free 官方教程文档：https://v2free.net/doc/#/Windows/V2free
