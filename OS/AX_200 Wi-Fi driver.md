@@ -4,7 +4,8 @@ NUC13ANKi7-1360P 在 Ubuntu 20.04.6 LTS 操作系统下 AX 200 系列无线网�
 
 经测试，原因为原生的 **5.15.0** 内核太旧，不包含无线网卡的设备识别号 **51F1**，导致 **iwlwifi** 驱动无法绑定设备。更新至 **6.1.177** 内核可以支持。
 
-***注意：太新的内核，如 6.4.7，更新后发生图形化界面无法启动的问题，未通过测试***
+> [!NOTE]
+> 太新的内核，如 6.4.7，更新后发生图形化界面无法启动的问题，未通过测试
 
 ## 1. 系统检查
 
@@ -93,7 +94,6 @@ grep -E "menuentry 'Ubuntu, with Linux (6\.1|5\.15)" \
 > menuentry 'Ubuntu, with Linux 6.1.177-0601177-generic (recovery mode)' --class ubuntu --class gnu-linux --class gnu --class os $menuentry_id_option 'gnulinux-6.1.177-0601177-generic-recovery-47d2fbc9-4109-48a7-a4af-b6869f23db28' {
 > 
 > menuentry 'Ubuntu, with Linux 5.15.0-67-generic (recovery mode)' --class ubuntu --class gnu-linux --class gnu --class os $menuentry_id_option 'gnulinux-5.15.0-67-generic-recovery-47d2fbc9-4109-48a7-a4af-b6869f23db28' {
-```
 
 检查无误后，重启系统，会自动选择更新的 6.1.177 版本内核：
 
