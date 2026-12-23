@@ -101,7 +101,7 @@ sudo docker info --format '{{.ServerVersion}}'
 
 预期输出：
 
-> 26
+> 26.1.3
 
 
 ## 三、脚本配置容器环境 (感谢GPT大人)
