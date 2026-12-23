@@ -48,7 +48,7 @@ cat files.txt
 预期输出两个文件：
 
 > linux-image-unsigned-6.1.177-0601177-generic_6.1.177-0601177.202607041520_amd64.deb
-
+> 
 > linux-modules-6.1.177-0601177-generic_6.1.177-0601177.202607041520_amd64.deb
 
 下载内核软件包：
@@ -91,7 +91,7 @@ grep -E "menuentry 'Ubuntu, with Linux (6\.1|5\.15)" \
 预期输出新旧两个内核版本：
 
 > menuentry 'Ubuntu, with Linux 6.1.177-0601177-generic (recovery mode)' --class ubuntu --class gnu-linux --class gnu --class os $menuentry_id_option 'gnulinux-6.1.177-0601177-generic-recovery-47d2fbc9-4109-48a7-a4af-b6869f23db28' {
-
+> 
 > menuentry 'Ubuntu, with Linux 5.15.0-67-generic (recovery mode)' --class ubuntu --class gnu-linux --class gnu --class os $menuentry_id_option 'gnulinux-5.15.0-67-generic-recovery-47d2fbc9-4109-48a7-a4af-b6869f23db28' {
 ```
 
