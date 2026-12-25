@@ -1,14 +1,12 @@
-# PX4 autopilot
+# PX4 Autopilot 固件开发
 
-PX4 飞控固件开发
+基于 PX4 v1.13.3
 
 ## 一、编译 PX4 飞控固件
 
-以 v1.13.3 为例。
-
 ### 1. 下载 PX4 源码
 
-由于 PX4 工程大，很容易下载一半网络中断，强烈建议使用**代理**。
+由于 PX4 工程大，很容易下载一半网络中断，强烈建议先配好**代理**。
 
 网络顺畅的话，可以直接运行：
 
@@ -35,7 +33,7 @@ git fetch --unshallow
 
 `--unshallow` 参数表示补全所有提交。
 
-仓库补全后，再进行`git fetch`会显示 `对于一个完整的仓库，参数 --unshallow 没有意义`。
+仓库补全后，再进行`git fetch`会显示 **对于一个完整的仓库，参数 --unshallow 没有意义**。
 
 ### 2. 下载 PX4 子模块
 
@@ -60,30 +58,37 @@ make px4_fmu-v6c_default
 
 在编译过程中，会遇到缺少一些软件包而编译失败的问题，按照编译提示逐渐安装齐软件包即可。例如本工程遇到了：
 
-```bash
-ModuleNotFoundError: No module named 'menuconfig'
-CMake Error at cmake/kconfig.cmake:6 (message):
-  kconfiglib is not installed or not in PATH
+> ModuleNotFoundError: No module named 'menuconfig'
+> 
+> CMake Error at cmake/kconfig.cmake:6 (message):
+> 
+>   kconfiglib is not installed or not in PATH
 
-CMake Error at CMakeLists.txt:235 (project):
-  The CMAKE_C_COMPILER:
-    arm-none-eabi-gcc
-  is not a full path and was not found in the PATH.
+> CMake Error at CMakeLists.txt:235 (project):
+> 
+>   The CMAKE_C_COMPILER:
+> 
+>     arm-none-eabi-gcc
+> 
+>   is not a full path and was not found in the PATH.
 
-Failed to import jinja2: No module named 'jinja2'
+> Failed to import packaging: No module named 'packaging'
 
-Failed to import jsonschema: No module named 'jsonschema'
+> Failed to import jinja2: No module named 'jinja2'
 
-Failed to import toml: No module named 'toml'
+> Failed to import jsonschema: No module named 'jsonschema'
 
-ModuleNotFoundError: No module named 'future'
-```
+> Failed to import toml: No module named 'toml'
+
+> ModuleNotFoundError: No module named 'future'
+
 
 依次运行了以下命令进行补全：
 
 ```bash
 pip3 install kconfiglib
 sudo apt install gcc-arm-none-eabi
+pip3 install --user packaging
 pip3 install --user jinja2
 pip3 install --user jsonschema
 pip3 install --user toml
