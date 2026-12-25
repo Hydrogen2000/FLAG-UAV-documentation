@@ -68,7 +68,7 @@ make px4_fmu-v6c_default
 > 
 >   The CMAKE_C_COMPILER:
 > 
->     arm-none-eabi-gcc
+>   arm-none-eabi-gcc
 > 
 >   is not a full path and was not found in the PATH.
 
