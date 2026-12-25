@@ -109,8 +109,10 @@ sudo apt-get install ros-noetic-mavros ros-noetic-mavros-extras
 
 ```bash
 wget https://raw.githubusercontent.com/mavlink/mavros/master/mavros/scripts/install_geographiclib_datasets.sh
-sudo bash ./install_geographiclib_datasets.sh
+sudo -E bash ./install_geographiclib_datasets.sh
 ```
+
+使用 `-E` 参数继承当前终端的环境变量，否则 sudo 不会使用代理。
 
 ## 三、安装 QGroundControl 地面站
 
