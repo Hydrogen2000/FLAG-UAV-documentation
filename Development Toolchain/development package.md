@@ -38,10 +38,10 @@ git config --global --unset https.proxy
 安装 plotjuggler 软件包：
 
 ```bash
-sudo apt-get install ros-noetic-plotjuggler-ros
+sudo apt-get install ros-noetic-plotjuggler-ros ros-noetic-plotjuggler-msgs
 ```
 
-基于软件包依赖，会自动安装另外两个包 `ros-noetic-plotjuggler` 和 `ros-noetic-plotjuggler-msgs`。*(一些教程里提到，但不用单独安)*
+基于软件包依赖，会自动安装另外两个包 `ros-noetic-plotjuggler`*(一些教程里提到，但不用单独安)*
 
 运行 plotjuggler：
 
