@@ -147,3 +147,17 @@ Ubuntu 24.04 容器基础环境：https://cdimage.ubuntu.com/ubuntu-base/release
 ## 四、v2rayN 使用
 
 配置代理参考 v2free 官方教程文档：https://v2free.net/doc/#/Windows/V2free
+
+单次配置终端使用代理：
+
+```bash
+export http_proxy="http://127.0.0.1:10808"
+export https_proxy="http://127.0.0.1:10808"
+export all_proxy="socks5h://127.0.0.1:10808"
+```
+
+取消代理配置：
+
+```bash
+unset http_proxy https_proxy all_proxy
+```
