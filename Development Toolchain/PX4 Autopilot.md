@@ -46,9 +46,40 @@ git submodule update --init --recursive
 
 ### 3. 修改 PX4 固件源码
 
-最新发现，新批次 (V6C02) 生产的 Holybro Pixhawk 6C 更新了硬件选型，无法与 v1.13.3 固件兼容，会出现读不到 RC 通道、IMU 失效的问题，修改了以下几个文件以解决：
+最新发现，新批次 (V6C02) 生产的 Holybro Pixhawk 6C 更新了硬件选型，无法与 v1.13.3 固件兼容，会出现读不到 RC 通道、BMI088 IMU 驱动失效的问题，修改了以下几个文件以解决：
 
-**/boards/px4/fmu-v6c/default.px4board**
+**/boards/px4/fmu-v6c/src/board_config.h**
+
+修改前：
+
+```C
+#define V6C00   HW_VER_REV(0x0,0x0) // FMUV6C,                 Rev 0  I2C4 External but with Internal devices
+#define V6C01   HW_VER_REV(0x0,0x1) // FMUV6C,                 Rev 1  I2C4 Internal I2C2 External
+#define V6C10   HW_VER_REV(0x1,0x0) // NO PX4IO,               Rev 0  I2C4 External but with Internal devices
+#define V6C11   HW_VER_REV(0x1,0x1) // NO PX4IO,               Rev 1  I2C4 Internal I2C2 External
+#define V6C21   HW_VER_REV(0x2,0x1)
+```
+
+```C
+#define BOARD_NUM_SPI_CFG_HW_VERSIONS 3
+```
+
+增加 V6C02 硬件版本定义，并将 SPI 数加一组，用以补充 V6C02 的硬件配置：
+
+```C
+#define V6C00   HW_VER_REV(0x0,0x0) // FMUV6C,                 Rev 0  I2C4 External but with Internal devices
+#define V6C01   HW_VER_REV(0x0,0x1) // FMUV6C,                 Rev 1  I2C4 Internal I2C2 External
+#define V6C02   HW_VER_REV(0x0,0x2)
+#define V6C10   HW_VER_REV(0x1,0x0) // NO PX4IO,               Rev 0  I2C4 External but with Internal devices
+#define V6C11   HW_VER_REV(0x1,0x1) // NO PX4IO,               Rev 1  I2C4 Internal I2C2 External
+#define V6C21   HW_VER_REV(0x2,0x1)
+```
+
+```C
+#define BOARD_NUM_SPI_CFG_HW_VERSIONS 4
+```
+
+**/boards/px4/fmu-v6c/src/manifest.c**
 
 修改前：
 
@@ -63,19 +94,6 @@ CONFIG_DRIVERS_IMU_BOSCH_BMI055=y
 CONFIG_DRIVERS_IMU_BOSCH_BMI088=y
 CONFIG_DRIVERS_IMU_INVENSENSE_ICM42688P=y
 ```
-**/boards/px4/fmu-v6c/src/board_config.h**
-
-修改前：
-
-```C
-#define BOARD_NUM_SPI_CFG_HW_VERSIONS 3
-```
-
-将 SPI 数加一组，用以补充 V6C02 的硬件配置：
-
-```C
-#define BOARD_NUM_SPI_CFG_HW_VERSIONS 4
-```
 
 **/boards/px4/fmu-v6c/src/spi.cpp**
 
@@ -83,24 +101,25 @@ CONFIG_DRIVERS_IMU_INVENSENSE_ICM42688P=y
 
 ```C
 initSPIHWVersion(V6C01, {
-		initSPIBus(SPI::Bus::SPI1, {
-			initSPIDevice(DRV_GYR_DEVTYPE_BMI055,  SPI::CS{GPIO::PortC, GPIO::Pin14}, SPI::DRDY{GPIO::PortE, GPIO::Pin5}),
-			initSPIDevice(DRV_ACC_DEVTYPE_BMI055,  SPI::CS{GPIO::PortC, GPIO::Pin15}, SPI::DRDY{GPIO::PortE, GPIO::Pin4}),
-			initSPIDevice(DRV_IMU_DEVTYPE_ICM42688P, SPI::CS{GPIO::PortC, GPIO::Pin13}, SPI::DRDY{GPIO::PortE, GPIO::Pin6}),
-		}, {GPIO::PortB, GPIO::Pin2}),
-		initSPIBus(SPI::Bus::SPI2, {
-			initSPIDevice(SPIDEV_FLASH(0), SPI::CS{GPIO::PortD, GPIO::Pin4})
-		}),
-	}),
+  initSPIBus(SPI::Bus::SPI1, {
+    initSPIDevice(DRV_GYR_DEVTYPE_BMI055,  SPI::CS{GPIO::PortC, GPIO::Pin14}, SPI::DRDY{GPIO::PortE, GPIO::Pin5}),
+    initSPIDevice(DRV_ACC_DEVTYPE_BMI055,  SPI::CS{GPIO::PortC, GPIO::Pin15}, SPI::DRDY{GPIO::PortE, GPIO::Pin4}),
+	initSPIDevice(DRV_IMU_DEVTYPE_ICM42688P, SPI::CS{GPIO::PortC, GPIO::Pin13}, SPI::DRDY{GPIO::PortE, GPIO::Pin6}),
+  }, {GPIO::PortB, GPIO::Pin2}),
+  initSPIBus(SPI::Bus::SPI2, {
+    initSPIDevice(SPIDEV_FLASH(0), SPI::CS{GPIO::PortD, GPIO::Pin4})
+  }),
+}),
 initSPIHWVersion(V6C21, {
-		initSPIBus(SPI::Bus::SPI1, {
-			initSPIDevice(DRV_GYR_DEVTYPE_BMI055,  SPI::CS{GPIO::PortC, GPIO::Pin14}, SPI::DRDY{GPIO::PortE, GPIO::Pin5}),
-			initSPIDevice(DRV_ACC_DEVTYPE_BMI055,  SPI::CS{GPIO::PortC, GPIO::Pin15}, SPI::DRDY{GPIO::PortE, GPIO::Pin4}),
-			initSPIDevice(DRV_IMU_DEVTYPE_ICM42688P, SPI::CS{GPIO::PortC, GPIO::Pin13}, SPI::DRDY{GPIO::PortE, GPIO::Pin6}),
-		}, {GPIO::PortB, GPIO::Pin2}),
-		initSPIBus(SPI::Bus::SPI2, {
-			initSPIDevice(SPIDEV_FLASH(0), SPI::CS{GPIO::PortD, GPIO::Pin4})
-		}),
+  initSPIBus(SPI::Bus::SPI1, {
+    initSPIDevice(DRV_GYR_DEVTYPE_BMI055,  SPI::CS{GPIO::PortC, GPIO::Pin14}, SPI::DRDY{GPIO::PortE, GPIO::Pin5}),
+	initSPIDevice(DRV_ACC_DEVTYPE_BMI055,  SPI::CS{GPIO::PortC, GPIO::Pin15}, SPI::DRDY{GPIO::PortE, GPIO::Pin4}),
+	initSPIDevice(DRV_IMU_DEVTYPE_ICM42688P, SPI::CS{GPIO::PortC, GPIO::Pin13}, SPI::DRDY{GPIO::PortE, GPIO::Pin6}),
+  }, {GPIO::PortB, GPIO::Pin2}),
+  initSPIBus(SPI::Bus::SPI2, {
+	initSPIDevice(SPIDEV_FLASH(0), SPI::CS{GPIO::PortD, GPIO::Pin4})
+  }),
+}),
 ```
 
 增加一组 V6C02 的配置：
@@ -135,6 +154,7 @@ initSPIHWVersion(V6C21, {
 		initSPIBus(SPI::Bus::SPI2, {
 			initSPIDevice(SPIDEV_FLASH(0), SPI::CS{GPIO::PortD, GPIO::Pin4})
 		}),
+}),
 ```
 
 **/boards/px4/fmu-v6c/init/rc.board_sensors**
@@ -159,7 +179,21 @@ else
 fi
 ```
 
+**/boards/px4/fmu-v6c/default.px4board**
 
+修改前：
+
+```C
+CONFIG_DRIVERS_IMU_BOSCH_BMI055=y
+CONFIG_DRIVERS_IMU_INVENSENSE_ICM42688P=y
+```
+增加一行，将 PX4 原本就有的 BMI088 IMU 驱动编译进固件：
+
+```C
+CONFIG_DRIVERS_IMU_BOSCH_BMI055=y
+CONFIG_DRIVERS_IMU_BOSCH_BMI088=y
+CONFIG_DRIVERS_IMU_INVENSENSE_ICM42688P=y
+```
 
 ### 4. 编译PX4固件
 
