@@ -7,31 +7,23 @@
 安装 git 软件包：
 
 ```bash
-sudo apt-get install git
+sudo apt update
+sudo apt install curl ca-certificates git bubblewrap
 ```
 
 只为 git 配置代理：*(以 v2rayA 代理端口为例)*
 
 ```bash
-git config --global http.proxy http://127.0.0.1:20171
-git config --global https.proxy https://127.0.0.1:20171
+curl -fsSL https://chatgpt.com/codex/install.sh | sh
 ```
 
 验证代理设置成功：
 
 ```bash
-git config --get http.proxy
-git config --get https.proxy
+export PATH="$HOME/.local/bin:$PATH"
 ```
 
-应该输出代理端口。
 
-清除 git 代理：
-
-```bash
-git config --global --unset http.proxy
-git config --global --unset https.proxy
-```
 
 ## 二、plotjuggler
 
