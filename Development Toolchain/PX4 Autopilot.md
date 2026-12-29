@@ -46,65 +46,52 @@ git submodule update --init --recursive
 
 ### 3. 修改 PX4 固件源码
 
+默认设置下，mavlink 的传输频率被设置的较低，无法获得高频的状态反馈。需要修改**src/modules/mavlink/mavlink_main.cpp**文件，重点修改高频使用的以下几行：
+
+```C
+case MAVLINK_MODE_CONFIG:         // 使用 USB A-C 连接飞控应该修改的 case
+    //...
+	configure_stream_local("LOCAL_POSITION_NED", 100.0f);          // 30.0 -> 100.0，/mavros/local_position/pose EKF2 融合位姿
+	//...
+	configure_stream_local("ATTITUDE_QUATERNION", 100.0f);         // 50.0 -> 100.0，/mavros/imu/data IMU 数据
+	//...
+	configure_stream_local("ESC_STATUS", 100.0f);                  // 10.0 -> 100.0，/mavros/esc_status ESC 转速反馈
+	//...
+	configure_stream_local("HIGHRES_IMU", 100.0f);                 // 50.0 -> 100.0，/mavros/imu/data IMU 数据
+```
+
+除此之外，上传的修改后文件还删除/降低了部分不常用话题的频率，以减轻数据传输带宽压力。
+
 最新发现，新批次 (V6C02) 生产的 Holybro Pixhawk 6C 更新了硬件选型，无法与 v1.13.3 固件兼容，会出现读不到 RC 通道、BMI088 IMU 驱动失效的问题，修改了以下几个文件以解决：
 
 **/boards/px4/fmu-v6c/src/board_config.h**
 
-修改前：
-
 ```C
-#define V6C00   HW_VER_REV(0x0,0x0) // FMUV6C,                 Rev 0  I2C4 External but with Internal devices
-#define V6C01   HW_VER_REV(0x0,0x1) // FMUV6C,                 Rev 1  I2C4 Internal I2C2 External
-#define V6C10   HW_VER_REV(0x1,0x0) // NO PX4IO,               Rev 0  I2C4 External but with Internal devices
-#define V6C11   HW_VER_REV(0x1,0x1) // NO PX4IO,               Rev 1  I2C4 Internal I2C2 External
+#define V6C00   HW_VER_REV(0x0,0x0)
+#define V6C01   HW_VER_REV(0x0,0x1)
+#define V6C02   HW_VER_REV(0x0,0x2)         // 增加 V6C02 硬件版本定义
+#define V6C10   HW_VER_REV(0x1,0x0)
+#define V6C11   HW_VER_REV(0x1,0x1)
 #define V6C21   HW_VER_REV(0x2,0x1)
 ```
 
 ```C
-#define BOARD_NUM_SPI_CFG_HW_VERSIONS 3
-```
-
-增加 V6C02 硬件版本定义，并将 SPI 数加一组，用以补充 V6C02 的硬件配置：
-
-```C
-#define V6C00   HW_VER_REV(0x0,0x0) // FMUV6C,                 Rev 0  I2C4 External but with Internal devices
-#define V6C01   HW_VER_REV(0x0,0x1) // FMUV6C,                 Rev 1  I2C4 Internal I2C2 External
-#define V6C02   HW_VER_REV(0x0,0x2)
-#define V6C10   HW_VER_REV(0x1,0x0) // NO PX4IO,               Rev 0  I2C4 External but with Internal devices
-#define V6C11   HW_VER_REV(0x1,0x1) // NO PX4IO,               Rev 1  I2C4 Internal I2C2 External
-#define V6C21   HW_VER_REV(0x2,0x1)
-```
-
-```C
-#define BOARD_NUM_SPI_CFG_HW_VERSIONS 4
+#define BOARD_NUM_SPI_CFG_HW_VERSIONS 4         // 3 -> 4，SPI 数组长度，用以补充 V6C02 的硬件配置
 ```
 
 **/boards/px4/fmu-v6c/src/manifest.c**
 
-修改前：
-
 ```C
-{V6C00, hw_mft_list_v0600, arraySize(hw_mft_list_v0600)}, // Rev 0
-{V6C01, hw_mft_list_v0600, arraySize(hw_mft_list_v0600)}, // Rev 1
-{V6C10, hw_mft_list_v0610, arraySize(hw_mft_list_v0610)}, // Rev 0 No PX4IO
-{V6C11, hw_mft_list_v0610, arraySize(hw_mft_list_v0610)}, // Rev 1 No PX4IO
-{V6C21, hw_mft_list_v0600, arraySize(hw_mft_list_v0600)}, // Rev 1 MINI
-```
-增加识别 V6C02 PX4IO 的硬件配置：
-
-```C
-{V6C00, hw_mft_list_v0600, arraySize(hw_mft_list_v0600)}, // Rev 0
-{V6C01, hw_mft_list_v0600, arraySize(hw_mft_list_v0600)}, // Rev 1
-{V6C02, hw_mft_list_v0600, arraySize(hw_mft_list_v0600)},
-{V6C10, hw_mft_list_v0610, arraySize(hw_mft_list_v0610)}, // Rev 0 No PX4IO
-{V6C11, hw_mft_list_v0610, arraySize(hw_mft_list_v0610)}, // Rev 1 No PX4IO
-{V6C21, hw_mft_list_v0600, arraySize(hw_mft_list_v0600)}, // Rev 1 MINI
+{V6C00, hw_mft_list_v0600, arraySize(hw_mft_list_v0600)},
+{V6C01, hw_mft_list_v0600, arraySize(hw_mft_list_v0600)},
+{V6C02, hw_mft_list_v0600, arraySize(hw_mft_list_v0600)},         // 增加识别 V6C02 PX4IO 的硬件配置
+{V6C10, hw_mft_list_v0610, arraySize(hw_mft_list_v0610)},
+{V6C11, hw_mft_list_v0610, arraySize(hw_mft_list_v0610)},
+{V6C21, hw_mft_list_v0600, arraySize(hw_mft_list_v0600)},
 ```
 
 **/boards/px4/fmu-v6c/src/spi.cpp**
 
-修改前：
-
 ```C
 initSPIHWVersion(V6C01, {
     initSPIBus(SPI::Bus::SPI1, {
@@ -116,32 +103,7 @@ initSPIHWVersion(V6C01, {
         initSPIDevice(SPIDEV_FLASH(0), SPI::CS{GPIO::PortD, GPIO::Pin4})
     }),
 }),
-initSPIHWVersion(V6C21, {
-    initSPIBus(SPI::Bus::SPI1, {
-        initSPIDevice(DRV_GYR_DEVTYPE_BMI055,  SPI::CS{GPIO::PortC, GPIO::Pin14}, SPI::DRDY{GPIO::PortE, GPIO::Pin5}),
-        initSPIDevice(DRV_ACC_DEVTYPE_BMI055,  SPI::CS{GPIO::PortC, GPIO::Pin15}, SPI::DRDY{GPIO::PortE, GPIO::Pin4}),
-        initSPIDevice(DRV_IMU_DEVTYPE_ICM42688P, SPI::CS{GPIO::PortC, GPIO::Pin13}, SPI::DRDY{GPIO::PortE, GPIO::Pin6}),
-    }, {GPIO::PortB, GPIO::Pin2}),
-    initSPIBus(SPI::Bus::SPI2, {
-        initSPIDevice(SPIDEV_FLASH(0), SPI::CS{GPIO::PortD, GPIO::Pin4})
-    }),
-}),
-```
-
-增加一组 V6C02 的配置：
-
-```C
-initSPIHWVersion(V6C01, {
-    initSPIBus(SPI::Bus::SPI1, {
-        initSPIDevice(DRV_GYR_DEVTYPE_BMI055,  SPI::CS{GPIO::PortC, GPIO::Pin14}, SPI::DRDY{GPIO::PortE, GPIO::Pin5}),
-        initSPIDevice(DRV_ACC_DEVTYPE_BMI055,  SPI::CS{GPIO::PortC, GPIO::Pin15}, SPI::DRDY{GPIO::PortE, GPIO::Pin4}),
-        initSPIDevice(DRV_IMU_DEVTYPE_ICM42688P, SPI::CS{GPIO::PortC, GPIO::Pin13}, SPI::DRDY{GPIO::PortE, GPIO::Pin6}),
-    }, {GPIO::PortB, GPIO::Pin2}),
-    initSPIBus(SPI::Bus::SPI2, {
-        initSPIDevice(SPIDEV_FLASH(0), SPI::CS{GPIO::PortD, GPIO::Pin4})
-    }),
-}),
-initSPIHWVersion(V6C02, {
+initSPIHWVersion(V6C02, {         // 增加一组 V6C02 SPI 的硬件配置
     initSPIBus(SPI::Bus::SPI1, {
         initSPIDevice(DRV_GYR_DEVTYPE_BMI088,  SPI::CS{GPIO::PortC, GPIO::Pin14}, SPI::DRDY{GPIO::PortE, GPIO::Pin5}),
         initSPIDevice(DRV_ACC_DEVTYPE_BMI088,  SPI::CS{GPIO::PortC, GPIO::Pin15}, SPI::DRDY{GPIO::PortE, GPIO::Pin4}),
@@ -167,15 +129,8 @@ initSPIHWVersion(V6C21, {
 
 修改前：
 
-```C
-bmi055 -A -R 4 -s start
-bmi055 -G -R 4 -s start
-```
-
-判断 V6C02 版硬件上电启动 BMI088：
-
-```C
-if ver hwtypecmp V6C02
+```sh
+if ver hwtypecmp V6C02         # 判断 V6C02 版硬件上电启动 BMI088
 then
 	bmi088 -A -R 4 -s start
 	bmi088 -G -R 4 -s start
@@ -187,17 +142,9 @@ fi
 
 **/boards/px4/fmu-v6c/default.px4board**
 
-修改前：
-
-```C
+```sh
 CONFIG_DRIVERS_IMU_BOSCH_BMI055=y
-CONFIG_DRIVERS_IMU_INVENSENSE_ICM42688P=y
-```
-增加一行，将 PX4 原本就有的 BMI088 IMU 驱动编译进固件：
-
-```C
-CONFIG_DRIVERS_IMU_BOSCH_BMI055=y
-CONFIG_DRIVERS_IMU_BOSCH_BMI088=y
+CONFIG_DRIVERS_IMU_BOSCH_BMI088=y         # 增加将 PX4 原本就有的 BMI088 IMU 驱动编译进固件：
 CONFIG_DRIVERS_IMU_INVENSENSE_ICM42688P=y
 ```
 
