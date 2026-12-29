@@ -127,8 +127,6 @@ initSPIHWVersion(V6C21, {
 
 **/boards/px4/fmu-v6c/init/rc.board_sensors**
 
-修改前：
-
 ```sh
 if ver hwtypecmp V6C02         # 判断 V6C02 版硬件上电启动 BMI088
 then
