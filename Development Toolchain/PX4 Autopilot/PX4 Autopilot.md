@@ -146,6 +146,8 @@ CONFIG_DRIVERS_IMU_BOSCH_BMI088=y         # 增加将 PX4 原本就有的 BMI088
 CONFIG_DRIVERS_IMU_INVENSENSE_ICM42688P=y
 ```
 
+所有修改好的文件也已上传。
+
 ### 4. 编译PX4固件
 
 针对自己的飞控单元选择编译指令，本工程为 **Holybro Pixhawk 6C**，指令如下：
