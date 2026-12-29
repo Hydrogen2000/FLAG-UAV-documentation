@@ -161,3 +161,63 @@ export all_proxy="socks5h://127.0.0.1:10808"
 ```bash
 unset http_proxy https_proxy all_proxy
 ```
+
+
+```sh
+v2rayn() {
+    case "$1" in
+        on)
+            sudo -v || return 1
+            (cd ~/v2rayn_docker && python3 v2rayn_docker.py) &
+            ;;
+        off)
+            (cd ~/v2rayn_docker && python3 v2rayn_docker.py --stop)
+            ;;
+        *)
+            echo "Usage: v2rayn {on|off}"
+            ;;
+    esac
+}
+
+proxy() {
+    local host="127.0.0.1"
+    local port="10808"
+
+    case "$1" in
+        on)
+            export http_proxy="http://${host}:${port}"
+            export https_proxy="$http_proxy"
+            export all_proxy="socks5h://${host}:${port}"
+
+            export HTTP_PROXY="$http_proxy"
+            export HTTPS_PROXY="$https_proxy"
+            export ALL_PROXY="$all_proxy"
+
+            export no_proxy="localhost,127.0.0.1,::1"
+            export NO_PROXY="$no_proxy"
+
+            echo -e "\033[31m Proxy ON  ${host}:${port}\033[0m"
+            ;;
+
+        off)
+            unset http_proxy https_proxy all_proxy
+            unset HTTP_PROXY HTTPS_PROXY ALL_PROXY
+            unset no_proxy NO_PROXY
+
+            echo -e "\033[34m Proxy OFF\033[0m"
+            ;;
+
+        status)
+            if [[ -n "$http_proxy" ]]; then
+                echo -e "\033[31m Proxy ON  ${http_proxy}\033[0m"
+            else
+                echo -e "\033[34m Proxy OFF\033[0m"
+            fi
+            ;;
+
+        *)
+            echo "Usage: proxy {on|off|status}"
+            ;;
+    esac
+}
+```
