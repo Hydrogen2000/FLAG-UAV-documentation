@@ -33,7 +33,7 @@ git fetch --unshallow
 
 `--unshallow` 参数表示补全所有提交。
 
-仓库补全后，再进行`git fetch`会显示 **对于一个完整的仓库，参数 --unshallow 没有意义**。
+仓库补全后，再进行`git fetch`会显示**对于一个完整的仓库，参数 --unshallow 没有意义**。
 
 ### 2. 下载 PX4 子模块
 
@@ -42,11 +42,124 @@ cd ~/PX4-Autopilot
 git submodule update --init --recursive
 ```
 
-一定保证子模块下载完成，没有报错，大部分固件编译失败原因都是子模块不全。
+一定保证子模块下载完成，大部分固件编译失败原因都是子模块不全。多运行几次，子模块完整后指令应该**无输出**。
 
-如果网络状况不佳，多尝试运行几次，子模块完整后指令应该**无输出**。
+### 3. 修改 PX4 固件源码
 
-### 3. 修改 PX4 源码
+最新发现，新批次 (V6C02) 生产的 Holybro Pixhawk 6C 更新了硬件选型，无法与 v1.13.3 固件兼容，会出现读不到 RC 通道、IMU 失效的问题，修改了以下几个文件以解决：
+
+**/boards/px4/fmu-v6c/default.px4board**
+
+修改前：
+
+```C
+CONFIG_DRIVERS_IMU_BOSCH_BMI055=y
+CONFIG_DRIVERS_IMU_INVENSENSE_ICM42688P=y
+```
+增加一行，将 PX4 原本就有的 BMI088 IMU 驱动编译进固件：
+
+```C
+CONFIG_DRIVERS_IMU_BOSCH_BMI055=y
+CONFIG_DRIVERS_IMU_BOSCH_BMI088=y
+CONFIG_DRIVERS_IMU_INVENSENSE_ICM42688P=y
+```
+**/boards/px4/fmu-v6c/src/board_config.h**
+
+修改前：
+
+```C
+#define BOARD_NUM_SPI_CFG_HW_VERSIONS 3
+```
+
+将 SPI 数加一组，用以补充 V6C02 的硬件配置：
+
+```C
+#define BOARD_NUM_SPI_CFG_HW_VERSIONS 4
+```
+
+**/boards/px4/fmu-v6c/src/spi.cpp**
+
+修改前：
+
+```C
+initSPIHWVersion(V6C01, {
+		initSPIBus(SPI::Bus::SPI1, {
+			initSPIDevice(DRV_GYR_DEVTYPE_BMI055,  SPI::CS{GPIO::PortC, GPIO::Pin14}, SPI::DRDY{GPIO::PortE, GPIO::Pin5}),
+			initSPIDevice(DRV_ACC_DEVTYPE_BMI055,  SPI::CS{GPIO::PortC, GPIO::Pin15}, SPI::DRDY{GPIO::PortE, GPIO::Pin4}),
+			initSPIDevice(DRV_IMU_DEVTYPE_ICM42688P, SPI::CS{GPIO::PortC, GPIO::Pin13}, SPI::DRDY{GPIO::PortE, GPIO::Pin6}),
+		}, {GPIO::PortB, GPIO::Pin2}),
+		initSPIBus(SPI::Bus::SPI2, {
+			initSPIDevice(SPIDEV_FLASH(0), SPI::CS{GPIO::PortD, GPIO::Pin4})
+		}),
+	}),
+initSPIHWVersion(V6C21, {
+		initSPIBus(SPI::Bus::SPI1, {
+			initSPIDevice(DRV_GYR_DEVTYPE_BMI055,  SPI::CS{GPIO::PortC, GPIO::Pin14}, SPI::DRDY{GPIO::PortE, GPIO::Pin5}),
+			initSPIDevice(DRV_ACC_DEVTYPE_BMI055,  SPI::CS{GPIO::PortC, GPIO::Pin15}, SPI::DRDY{GPIO::PortE, GPIO::Pin4}),
+			initSPIDevice(DRV_IMU_DEVTYPE_ICM42688P, SPI::CS{GPIO::PortC, GPIO::Pin13}, SPI::DRDY{GPIO::PortE, GPIO::Pin6}),
+		}, {GPIO::PortB, GPIO::Pin2}),
+		initSPIBus(SPI::Bus::SPI2, {
+			initSPIDevice(SPIDEV_FLASH(0), SPI::CS{GPIO::PortD, GPIO::Pin4})
+		}),
+```
+
+增加一组 V6C02 的配置：
+
+```C
+initSPIHWVersion(V6C01, {
+		initSPIBus(SPI::Bus::SPI1, {
+			initSPIDevice(DRV_GYR_DEVTYPE_BMI055,  SPI::CS{GPIO::PortC, GPIO::Pin14}, SPI::DRDY{GPIO::PortE, GPIO::Pin5}),
+			initSPIDevice(DRV_ACC_DEVTYPE_BMI055,  SPI::CS{GPIO::PortC, GPIO::Pin15}, SPI::DRDY{GPIO::PortE, GPIO::Pin4}),
+			initSPIDevice(DRV_IMU_DEVTYPE_ICM42688P, SPI::CS{GPIO::PortC, GPIO::Pin13}, SPI::DRDY{GPIO::PortE, GPIO::Pin6}),
+		}, {GPIO::PortB, GPIO::Pin2}),
+		initSPIBus(SPI::Bus::SPI2, {
+			initSPIDevice(SPIDEV_FLASH(0), SPI::CS{GPIO::PortD, GPIO::Pin4})
+		}),
+	}),
+initSPIHWVersion(V6C02, {
+		initSPIBus(SPI::Bus::SPI1, {
+			initSPIDevice(DRV_GYR_DEVTYPE_BMI088,  SPI::CS{GPIO::PortC, GPIO::Pin14}, SPI::DRDY{GPIO::PortE, GPIO::Pin5}),
+			initSPIDevice(DRV_ACC_DEVTYPE_BMI088,  SPI::CS{GPIO::PortC, GPIO::Pin15}, SPI::DRDY{GPIO::PortE, GPIO::Pin4}),
+			initSPIDevice(DRV_IMU_DEVTYPE_ICM42688P, SPI::CS{GPIO::PortC, GPIO::Pin13}, SPI::DRDY{GPIO::PortE, GPIO::Pin6}),
+		}, {GPIO::PortB, GPIO::Pin2}),
+		initSPIBus(SPI::Bus::SPI2, {
+			initSPIDevice(SPIDEV_FLASH(0), SPI::CS{GPIO::PortD, GPIO::Pin4})
+		}),
+	}),
+initSPIHWVersion(V6C21, {
+		initSPIBus(SPI::Bus::SPI1, {
+			initSPIDevice(DRV_GYR_DEVTYPE_BMI055,  SPI::CS{GPIO::PortC, GPIO::Pin14}, SPI::DRDY{GPIO::PortE, GPIO::Pin5}),
+			initSPIDevice(DRV_ACC_DEVTYPE_BMI055,  SPI::CS{GPIO::PortC, GPIO::Pin15}, SPI::DRDY{GPIO::PortE, GPIO::Pin4}),
+			initSPIDevice(DRV_IMU_DEVTYPE_ICM42688P, SPI::CS{GPIO::PortC, GPIO::Pin13}, SPI::DRDY{GPIO::PortE, GPIO::Pin6}),
+		}, {GPIO::PortB, GPIO::Pin2}),
+		initSPIBus(SPI::Bus::SPI2, {
+			initSPIDevice(SPIDEV_FLASH(0), SPI::CS{GPIO::PortD, GPIO::Pin4})
+		}),
+```
+
+**/boards/px4/fmu-v6c/init/rc.board_sensors**
+
+修改前：
+
+```C
+bmi055 -A -R 4 -s start
+bmi055 -G -R 4 -s start
+```
+
+判断 V6C02 版硬件上电启动 BMI088：
+
+```C
+if ver hwtypecmp V6C02
+then
+	bmi088 -A -R 4 -s start
+	bmi088 -G -R 4 -s start
+else
+	bmi055 -A -R 4 -s start
+	bmi055 -G -R 4 -s start
+fi
+```
+
+
 
 ### 4. 编译PX4固件
 
@@ -130,7 +243,7 @@ sudo apt install libxcb-xinerama0 libxkbcommon-x11-0 libxcb-cursor-dev -y
 
 ### 2. 下载软件并赋予运行权限
 
-官网下载链接：https://d176tv9ibo4jno.cloudfront.net/latest/QGroundControl.AppImage
+当前官网已经不提供支持 Ubuntu 20.04.6LTS 的下载，经过验证的稳定 AppImage 已上传，并保存到 FLAG 网盘。
 
 下载完成后，赋予软件运行权限：
 
@@ -138,4 +251,8 @@ sudo apt install libxcb-xinerama0 libxkbcommon-x11-0 libxcb-cursor-dev -y
 chmod +x ./QGroundControl.AppImage
 ```
 
-之后可以通过双击运行软件，或者运行`./QGroundControl.AppImage`。
+之后可以通过**双击**运行软件，或者运行`./QGroundControl.AppImage`。
+
+> [!NOTE]
+>
+> 首次打开 QGC 可能飞控怎么都读不到，原因是 USB 权限还没被赋给软件，重启一下系统就可以解决。
