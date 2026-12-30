@@ -78,7 +78,7 @@ sudo apt-get check
 >
 > 正在读取状态信息... 完成 
 
-## 二、Docker 安装启动
+## 一、Docker 安装启动
 
 安装 Docker 和依赖：
 
@@ -93,7 +93,7 @@ sudo apt install docker.io xauth python3 curl ca-certificates gnupg
 sudo systemctl enable --now docker
 ```
 
-检查 Docker：
+检查 Docker 信息：
 
 ```bash
 sudo docker info --format '{{.ServerVersion}}'
@@ -104,7 +104,7 @@ sudo docker info --format '{{.ServerVersion}}'
 > 26.1.3
 
 
-## 三、脚本配置容器环境 (感谢GPT大人)
+## 二、脚本配置容器环境 (感谢GPT大人)
 
 下载 v2rayn_docker.py 文件，到保存目录执行——
 
@@ -132,7 +132,7 @@ python3 v2rayn_docker.py
 
 首次运行，会依次完成：下载 Ubuntu 24.04 基础文件系统，下载 v2rayN 8.0.3 安装包、公钥和签名文件，校验文件完整性及发布者签名，构建 Docker 镜像，使用 Ubuntu 软件源安装容器内部依赖，创建本地配置目录，启动 v2rayN 图形化界面。配置正常将会保持终端运行，图形化界面打开。
 
-考虑到，在完成本配置前，连接 github 也可能因为没代理失败。另一种方案是将以下 4 个文件下载、拷贝到与 v2rayn_docker.py 同目录下，再运行指令。下载地址为：
+考虑到，在完成本配置前，连接 github 也可能因为没代理失败。替代方案是提前将以下 4 个文件下载、拷贝到与 v2rayn_docker.py 同目录下，再运行指令。下载地址为：
 
 deb 安装包：https://github.com/fqfqgo/v2rayN/releases/download/8.0.3/v2rayN-linux-64.deb
 
@@ -144,22 +144,27 @@ Ubuntu 24.04 容器基础环境：https://cdimage.ubuntu.com/ubuntu-base/release
 
 以上文件也已保存到 BIT-FLAG 网盘。
 
-## 四、v2rayN 使用
+## 三、v2rayN 使用
 
-配置代理参考 v2free 官方教程文档：https://v2free.net/doc/#/Windows/V2free
+配置代理软件参考 v2free 官方教程文档：https://v2free.net/doc/#/Windows/V2free
 
-单次配置终端使用代理：
+终端使用代理：
 
 ```bash
-export http_proxy="http://127.0.0.1:10808"
-export https_proxy="http://127.0.0.1:10808"
-export all_proxy="socks5h://127.0.0.1:10808"
+export http_proxy=http://127.0.0.1:20171
+export https_proxy=http://127.0.0.1:20171
+export all_proxy=socks5h://127.0.0.1:20170
+export HTTP_PROXY="$http_proxy"
+export HTTPS_PROXY="$https_proxy"
+export ALL_PROXY="$all_proxy"
 ```
+**注意**：仅对当前终端有效，新开启终端需要重新输入指令。
 
-取消代理配置：
+终端清除代理：
 
 ```bash
 unset http_proxy https_proxy all_proxy
+unset HTTP_PROXY HTTPS_PROXY ALL_PROXY
 ```
 
 
