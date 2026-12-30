@@ -18,7 +18,7 @@
 
 安装 Docker 和依赖：
 
-```sh
+```bash
 sudo apt update
 sudo apt install docker.io xauth python3 curl ca-certificates gnupg
 ```
@@ -84,7 +84,7 @@ Ubuntu 24.04 容器基础环境：https://cdimage.ubuntu.com/ubuntu-base/release
 
 配置代理软件参考 v2free 官方教程文档：https://v2free.net/doc/#/Windows/V2free
 
-终端使用代理：
+为终端配置代理，仅对当前终端单次有效：
 
 ```bash
 export http_proxy=http://127.0.0.1:20171
@@ -94,15 +94,19 @@ export HTTP_PROXY="$http_proxy"
 export HTTPS_PROXY="$https_proxy"
 export ALL_PROXY="$all_proxy"
 ```
-**注意**：仅对当前终端有效，新开启终端需要重新输入指令。
 
-终端清除代理：
+清除终端代理：
 
 ```bash
 unset http_proxy https_proxy all_proxy
 unset HTTP_PROXY HTTPS_PROXY ALL_PROXY
 ```
 
+为了简化指令，可以将以下指令写入 bashrc：
+
+```bash
+gedit ~/.bashrc
+```
 
 ```sh
 v2rayn() {
@@ -161,4 +165,10 @@ proxy() {
             ;;
     esac
 }
+```
+
+使改动生效：
+
+```bash
+source ~/.bashrc
 ```
