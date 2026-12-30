@@ -18,7 +18,7 @@
 
 安装 Docker 和依赖：
 
-```bash
+```sh
 sudo apt update
 sudo apt install docker.io xauth python3 curl ca-certificates gnupg
 ```
