@@ -84,6 +84,13 @@ Ubuntu 24.04 容器基础环境：https://cdimage.ubuntu.com/ubuntu-base/release
 
 配置代理软件参考 v2free 官方教程文档：https://v2free.net/doc/#/Windows/V2free
 
+应用软件使用代理：Ubuntu 操作系统`设置`→`网络`→`网络代理`→`手动`，并填写**端口**。
+
+应用软件清除代理：Ubuntu 操作系统`设置`→`网络`→`网络代理`→`已禁用`。
+
+<img src="/VPN/images/7.png" width="600">
+
+
 为终端配置代理，仅对当前终端单次有效：
 
 ```bash
